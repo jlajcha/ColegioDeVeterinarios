@@ -1,38 +1,43 @@
-import { BrowserProvider, Contract, JsonRpcSigner } from "ethers";
-import { CONTRACT_ADDRESS, ABI } from "./config";
+import { BrowserProvider, JsonRpcSigner } from "ethers";
 
 let provider: BrowserProvider | null = null;
 let signer: JsonRpcSigner | null = null;
-let contract: Contract | null = null;
 
+/**
+ * Conecta la wallet y obtiene el signer
+ */
 export async function connectWallet(): Promise<string> {
   if (!window.ethereum) {
     throw new Error("MetaMask no está instalado");
   }
 
   provider = new BrowserProvider(window.ethereum);
-  const accounts = await provider.send("eth_requestAccounts", []);
+  await provider.send("eth_requestAccounts", []);
   signer = await provider.getSigner();
-  contract = new Contract(CONTRACT_ADDRESS, ABI, signer);
 
-  return accounts[0];
+  return signer.address;
 }
 
+/**
+ * Devuelve el provider si existe
+ */
 export function getProvider(): BrowserProvider | null {
   return provider;
 }
 
+/**
+ * Devuelve el signer si existe
+ */
 export function getSigner(): JsonRpcSigner | null {
   return signer;
 }
 
-export function getContract(): Contract | null {
-  return contract;
-}
-
+/**
+ * Devuelve la cuenta conectada si existe (sin pedir confirmación)
+ */
 export async function getCurrentAccount(): Promise<string | null> {
   if (!window.ethereum) return null;
-  
+
   try {
     const provider = new BrowserProvider(window.ethereum);
     const accounts = await provider.send("eth_accounts", []);
@@ -43,6 +48,9 @@ export async function getCurrentAccount(): Promise<string | null> {
   }
 }
 
+/**
+ * Verifica si metamask está instalado
+ */
 export function isMetaMaskInstalled(): boolean {
   return typeof window.ethereum !== "undefined";
 }

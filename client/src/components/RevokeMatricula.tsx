@@ -1,10 +1,18 @@
 import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { getContract } from "@/lib/web3";
+import { revokeMatricula } from "@/lib/contract";
+import { getSigner } from "@/lib/web3";
+import { useToast } from "@/hooks/use-toast";
 import { CheckCircle2, XCircle, Loader2, Ban } from "lucide-react";
 
 interface RevokeMatriculaProps {
@@ -19,10 +27,11 @@ export default function RevokeMatricula({ isConnected }: RevokeMatriculaProps) {
     message: string;
     txHash?: string;
   }>({ type: null, message: "" });
+  const { toast } = useToast();
 
   const handleRevoke = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!isConnected) {
       setStatus({
         type: "error",
@@ -43,26 +52,36 @@ export default function RevokeMatricula({ isConnected }: RevokeMatriculaProps) {
     setStatus({ type: null, message: "" });
 
     try {
-      const contract = getContract();
-      if (!contract) {
-        throw new Error("Contrato no inicializado");
+      const signer = getSigner();
+      if (!signer) {
+        throw new Error("No hay signer disponible. Reconectá tu wallet.");
       }
 
-      const tx = await contract.revoke(tokenId);
-      const receipt = await tx.wait();
+      const res = await revokeMatricula(signer, tokenId);
 
       setStatus({
         type: "success",
         message: `Matrícula revocada exitosamente. Token ID: ${tokenId}`,
-        txHash: receipt.hash,
+        txHash: res.txHash,
+      });
+
+      toast({
+        title: "Matrícula Revocada",
+        description: `Token ID: ${tokenId}`,
       });
 
       setTokenId("");
     } catch (err: any) {
       console.error("Error revoking:", err);
+      const errorMsg = err.message || "Error al revocar la matrícula";
       setStatus({
         type: "error",
-        message: err.message || "Error al revocar la matrícula",
+        message: errorMsg,
+      });
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: errorMsg,
       });
     } finally {
       setIsLoading(false);

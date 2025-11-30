@@ -1,11 +1,17 @@
 import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { getContract } from "@/lib/web3";
+import { checkMatriculaStatus } from "@/lib/contract";
+import { getProvider } from "@/lib/web3";
 import { CheckCircle2, XCircle, Loader2, Search } from "lucide-react";
 
 interface CheckMatriculaProps {
@@ -23,14 +29,20 @@ export default function CheckMatricula({ isConnected }: CheckMatriculaProps) {
 
   const handleCheck = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!isConnected) {
       setError("Primero debes conectar tu wallet");
       return;
     }
 
-    if (!tokenId) {
+    if (!tokenId.trim()) {
       setError("Por favor ingresá el Token ID");
+      return;
+    }
+
+    // Validación numérica estricta
+    if (!/^[0-9]+$/.test(tokenId)) {
+      setError("El Token ID solo puede contener números");
       return;
     }
 
@@ -39,22 +51,27 @@ export default function CheckMatricula({ isConnected }: CheckMatriculaProps) {
     setResult({ isValid: null, checked: false });
 
     try {
-      const contract = getContract();
-      if (!contract) {
-        throw new Error("Contrato no inicializado");
+      const provider = getProvider();
+      if (!provider) {
+        throw new Error("Provider no disponible. Conectá tu wallet.");
       }
 
-      const isValid = await contract.isValid(tokenId);
-      
+      const isValid = await checkMatriculaStatus(provider, tokenId.trim());
+
       setResult({
         isValid,
         checked: true,
       });
+
     } catch (err: any) {
       console.error("Error checking:", err);
-      
-      if (err.message.includes("nonexistent token")) {
-        setResult({ isValid: false, checked: true });
+
+      if (
+        err.message?.includes("nonexistent token") ||
+        err.reason?.includes("nonexistent")
+      ) {
+        // Token no existe
+        setResult({ isValid: null, checked: true });
       } else {
         setError(err.message || "Error al verificar la matrícula");
       }
@@ -83,7 +100,9 @@ export default function CheckMatricula({ isConnected }: CheckMatriculaProps) {
     return (
       <div
         className={`flex items-center gap-2 p-4 rounded-lg ${
-          result.isValid ? "bg-green-50 dark:bg-green-950" : "bg-red-50 dark:bg-red-950"
+          result.isValid
+            ? "bg-green-50 dark:bg-green-950"
+            : "bg-red-50 dark:bg-red-950"
         }`}
         data-testid="status-result"
       >
@@ -91,7 +110,9 @@ export default function CheckMatricula({ isConnected }: CheckMatriculaProps) {
           <>
             <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />
             <div>
-              <div className="font-medium text-green-900 dark:text-green-100">Activa</div>
+              <div className="font-medium text-green-900 dark:text-green-100">
+                Activa
+              </div>
               <div className="text-sm text-green-700 dark:text-green-300">
                 La matrícula está vigente y válida
               </div>
@@ -101,7 +122,9 @@ export default function CheckMatricula({ isConnected }: CheckMatriculaProps) {
           <>
             <XCircle className="h-5 w-5 text-red-600 dark:text-red-400" />
             <div>
-              <div className="font-medium text-red-900 dark:text-red-100">Revocada</div>
+              <div className="font-medium text-red-900 dark:text-red-100">
+                Revocada
+              </div>
               <div className="text-sm text-red-700 dark:text-red-300">
                 Esta matrícula ha sido revocada
               </div>

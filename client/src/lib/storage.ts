@@ -50,3 +50,6 @@ export function updateMatricula(id: string, updates: Partial<Matricula>): void {
 export function clearAllMatriculas(): void {
   localStorage.removeItem(STORAGE_KEY);
 }
+
+// Alias for compatibility
+export const loadMatriculas = getMatriculas;

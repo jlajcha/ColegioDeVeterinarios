@@ -1,0 +1,63 @@
+import { Contract, BrowserProvider, JsonRpcSigner } from "ethers";
+import { CONTRACT_ADDRESS, ABI } from "./config";
+
+/**
+ * Obtiene el contrato con el signer conectado
+ */
+export async function getContract(signer: JsonRpcSigner): Promise<Contract> {
+  return new Contract(CONTRACT_ADDRESS, ABI, signer);
+}
+
+/**
+ * Emite una nueva matrícula NFT
+ */
+export async function mintMatricula(
+  signer: JsonRpcSigner,
+  walletAddress: string
+): Promise<{ tokenId: string; txHash: string }> {
+  const contract = await getContract(signer);
+  const tx = await contract.mintTo(walletAddress);
+  const receipt = await tx.wait();
+
+  // El evento Transfer tiene el tokenId en el tercer topic
+  const transferEvent = receipt.logs.find(
+    (log: any) => log.topics[0] === "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  );
+
+  let tokenId = "unknown";
+  if (transferEvent && transferEvent.topics[3]) {
+    tokenId = parseInt(transferEvent.topics[3], 16).toString();
+  }
+
+  return {
+    tokenId,
+    txHash: receipt.hash,
+  };
+}
+
+/**
+ * Revoca una matrícula existente
+ */
+export async function revokeMatricula(
+  signer: JsonRpcSigner,
+  tokenId: string
+): Promise<{ txHash: string }> {
+  const contract = await getContract(signer);
+  const tx = await contract.revoke(tokenId);
+  const receipt = await tx.wait();
+
+  return {
+    txHash: receipt.hash,
+  };
+}
+
+/**
+ * Verifica el estado de una matrícula
+ */
+export async function checkMatriculaStatus(
+  provider: BrowserProvider,
+  tokenId: string
+): Promise<boolean> {
+  const contract = new Contract(CONTRACT_ADDRESS, ABI, provider);
+  return await contract.isValid(tokenId);
+}

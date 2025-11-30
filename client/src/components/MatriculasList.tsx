@@ -1,5 +1,11 @@
 import { useState, useEffect } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -8,39 +14,32 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getMatriculas } from "@/lib/storage";
-import { Matricula } from "@shared/schema";
 import { ListChecks } from "lucide-react";
+import { loadMatriculas } from "@/lib/storage";
+import { Matricula } from "@shared/schema";
 
 export default function MatriculasList() {
   const [matriculas, setMatriculas] = useState<Matricula[]>([]);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    loadMatriculas();
-    
-    const interval = setInterval(loadMatriculas, 2000);
-    return () => clearInterval(interval);
+    loadFromLocalStorage();
   }, []);
 
-  const loadMatriculas = () => {
-    const data = getMatriculas();
-    setMatriculas(data);
+  const loadFromLocalStorage = () => {
+    try {
+      setLoading(true);
+      const stored = loadMatriculas();
+      setMatriculas(stored);
+    } catch (err) {
+      console.error("Error cargando registros:", err);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const truncateAddress = (address: string) => {
-    return `${address.slice(0, 8)}...${address.slice(-6)}`;
-  };
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("es-AR", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
+  const truncateAddress = (address: string) =>
+    `${address.slice(0, 8)}...${address.slice(-6)}`;
 
   return (
     <Card>
@@ -50,43 +49,47 @@ export default function MatriculasList() {
           Registro de Matrículas
         </CardTitle>
         <CardDescription>
-          Listado de todas las matrículas emitidas almacenadas localmente
+          Matrículas almacenadas localmente
         </CardDescription>
       </CardHeader>
+
       <CardContent>
-        {matriculas.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground" data-testid="text-no-matriculas">
+        {loading && matriculas.length === 0 && (
+          <div className="text-center py-6 text-muted-foreground">
+            Cargando matrículas...
+          </div>
+        )}
+
+        {!loading && matriculas.length === 0 && (
+          <div className="text-center py-8 text-muted-foreground">
             No hay matrículas registradas
           </div>
-        ) : (
+        )}
+
+        {matriculas.length > 0 && (
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead data-testid="header-cuit">CUIT</TableHead>
-                  <TableHead data-testid="header-wallet">Wallet</TableHead>
-                  <TableHead data-testid="header-token-id">Token ID</TableHead>
-                  <TableHead data-testid="header-date">Fecha</TableHead>
+                  <TableHead>CUIT</TableHead>
+                  <TableHead>Wallet</TableHead>
+                  <TableHead>Token ID</TableHead>
+                  <TableHead>Fecha</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {matriculas.map((matricula) => (
-                  <TableRow key={matricula.id} data-testid={`row-matricula-${matricula.id}`}>
-                    <TableCell className="font-medium" data-testid={`cell-cuit-${matricula.id}`}>
-                      {matricula.cuit}
-                    </TableCell>
+                {matriculas.map((m) => (
+                  <TableRow key={m.id}>
+                    <TableCell>{m.cuit}</TableCell>
                     <TableCell
+                      title={m.walletAddress}
                       className="font-mono text-sm"
-                      title={matricula.walletAddress}
-                      data-testid={`cell-wallet-${matricula.id}`}
                     >
-                      {truncateAddress(matricula.walletAddress)}
+                      {truncateAddress(m.walletAddress)}
                     </TableCell>
-                    <TableCell className="font-mono" data-testid={`cell-token-${matricula.id}`}>
-                      {matricula.tokenId}
-                    </TableCell>
-                    <TableCell className="text-sm" data-testid={`cell-date-${matricula.id}`}>
-                      {formatDate(matricula.createdAt)}
+                    <TableCell className="font-mono">{m.tokenId}</TableCell>
+                    <TableCell className="text-sm">
+                      {new Date(m.createdAt).toLocaleString("es-AR")}
                     </TableCell>
                   </TableRow>
                 ))}

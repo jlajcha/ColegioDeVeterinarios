@@ -1,8 +1,18 @@
 import { useState, useEffect } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { connectWallet, getCurrentAccount, isMetaMaskInstalled } from "@/lib/web3";
+import {
+  connectWallet,
+  getCurrentAccount,
+  isMetaMaskInstalled,
+} from "@/lib/web3";
 import { Wallet, AlertCircle } from "lucide-react";
 
 interface ConnectWalletProps {
@@ -16,7 +26,7 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
 
   useEffect(() => {
     checkConnection();
-    
+
     if (window.ethereum) {
       window.ethereum.on("accountsChanged", handleAccountsChanged);
       window.ethereum.on("chainChanged", () => window.location.reload());
@@ -24,7 +34,10 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
 
     return () => {
       if (window.ethereum) {
-        window.ethereum.removeListener("accountsChanged", handleAccountsChanged);
+        window.ethereum.removeListener(
+          "accountsChanged",
+          handleAccountsChanged
+        );
       }
     };
   }, []);
@@ -48,7 +61,7 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
 
   const handleConnect = async () => {
     if (!isMetaMaskInstalled()) {
-      setError("MetaMask no está instalado. Por favor instalá MetaMask para continuar.");
+      setError("MetaMask no está instalado. Instalalo para continuar.");
       return;
     }
 
@@ -67,9 +80,8 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
     }
   };
 
-  const truncateAddress = (address: string) => {
-    return `${address.slice(0, 6)}...${address.slice(-4)}`;
-  };
+  const truncateAddress = (address: string) =>
+    `${address.slice(0, 6)}...${address.slice(-4)}`;
 
   return (
     <Card>
@@ -82,27 +94,33 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
           Conectá tu wallet de MetaMask para gestionar matrículas
         </CardDescription>
       </CardHeader>
+
       <CardContent className="space-y-4">
         {!isMetaMaskInstalled() && (
-          <Alert variant="destructive" data-testid="alert-metamask-not-found">
+          <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>
-              MetaMask no está instalado. Por favor instalá la extensión de MetaMask en tu navegador.
+              MetaMask no está instalado. Por favor instalalo para continuar.
             </AlertDescription>
           </Alert>
         )}
 
         {error && (
-          <Alert variant="destructive" data-testid="alert-connection-error">
+          <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
 
         {account ? (
-          <div className="space-y-2" data-testid="wallet-connected">
-            <div className="text-sm text-muted-foreground">Wallet conectada:</div>
-            <div className="font-mono text-sm bg-muted p-3 rounded-md" data-testid="text-wallet-address">
+          <div className="space-y-2">
+            <div className="text-sm text-muted-foreground">
+              Wallet conectada:
+            </div>
+            <div
+              className="font-mono text-sm bg-muted p-3 rounded-md"
+              data-testid="text-wallet-address"
+            >
               {truncateAddress(account)}
             </div>
             <div className="text-xs text-muted-foreground">
