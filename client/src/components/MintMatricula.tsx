@@ -119,7 +119,16 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
       setExpiryDate("");
     } catch (err: any) {
       console.error("Error minting:", err);
-      const errorMsg = err.message || "Error al emitir la matrícula";
+      
+      let errorMsg = err.message || "Error al emitir la matrícula";
+      
+      // Mejorar mensaje de error si es un CALL_EXCEPTION
+      if (err.code === "CALL_EXCEPTION" || err.shortMessage?.includes("execution reverted")) {
+        errorMsg = "No tienes permisos para emitir matrículas. Solo el propietario del contrato puede hacerlo. Verifica que estés usando la wallet correcta.";
+      } else if (err.shortMessage) {
+        errorMsg = err.shortMessage;
+      }
+      
       setStatus({
         type: "error",
         message: errorMsg,
