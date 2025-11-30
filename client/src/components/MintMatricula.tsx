@@ -177,17 +177,20 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
 
           {/* WALLET */}
           <div className="space-y-2">
-            <Label htmlFor="wallet">Wallet del Profesional</Label>
+            <Label htmlFor="wallet">Wallet del Profesional (recibirá el NFT)</Label>
             <Input
               id="wallet"
               type="text"
-              placeholder="0x..."
+              placeholder="0x1234567890123456789012345678901234567890"
               value={walletAddress}
               onChange={(e) => setWalletAddress(e.target.value)}
               disabled={!isConnected || isLoading}
               className="font-mono text-sm"
               data-testid="input-wallet-address"
             />
+            <p className="text-xs text-muted-foreground">
+              Ingresá una dirección Ethereum válida que recibirá el NFT de matrícula.
+            </p>
           </div>
 
           {/* EMAIL */}
