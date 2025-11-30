@@ -15,7 +15,7 @@ import {
   reconnectWallet,
   initializeSignerFromExistingAccount,
 } from "@/lib/web3";
-import { CONTRACT_ADDRESS, LICENSE_NFT_ADDRESS } from "@/lib/config";
+import { CONTRACT_ADDRESS, CONTROLLER_ADDRESS } from "@/lib/config";
 import { Wallet, AlertCircle, RefreshCw, Link2 } from "lucide-react";
 
 interface ConnectWalletProps {
@@ -159,7 +159,7 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
 
               <div className="space-y-2">
                 <div className="text-xs text-muted-foreground">
-                  Controller/Registry:
+                  License NFT:
                 </div>
                 <div
                   className="font-mono text-xs bg-muted p-2 rounded-md break-all hover:bg-muted/80 cursor-pointer transition"
@@ -167,7 +167,7 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
                   onClick={() => {
                     navigator.clipboard.writeText(CONTRACT_ADDRESS);
                   }}
-                  data-testid="text-controller-address"
+                  data-testid="text-nft-address"
                 >
                   {CONTRACT_ADDRESS}
                 </div>
@@ -175,17 +175,17 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
 
               <div className="space-y-2">
                 <div className="text-xs text-muted-foreground">
-                  License NFT:
+                  Controller/Registry:
                 </div>
                 <div
                   className="font-mono text-xs bg-muted p-2 rounded-md break-all hover:bg-muted/80 cursor-pointer transition"
                   title="Click para copiar"
                   onClick={() => {
-                    navigator.clipboard.writeText(LICENSE_NFT_ADDRESS);
+                    navigator.clipboard.writeText(CONTROLLER_ADDRESS);
                   }}
-                  data-testid="text-nft-address"
+                  data-testid="text-controller-address"
                 >
-                  {LICENSE_NFT_ADDRESS}
+                  {CONTROLLER_ADDRESS}
                 </div>
               </div>
             </div>

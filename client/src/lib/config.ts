@@ -1,8 +1,8 @@
-// Registry/Controller Contract
-export const CONTRACT_ADDRESS = "0x02501aEF944348984BFeF14eE9E8F6D0C6607f6e";
+// License NFT Contract (la que tiene mintLicense)
+export const CONTRACT_ADDRESS = "0xa5ec517590696fc3b2f520a07972629ad3ef4b02";
 
-// License NFT Contract
-export const LICENSE_NFT_ADDRESS = "0xa5ec517590696fc3b2f520a07972629ad3ef4b02";
+// Registry/Controller Contract
+export const CONTROLLER_ADDRESS = "0x02501aEF944348984BFeF14eE9E8F6D0C6607f6e";
 
 export const ABI = [
   {
