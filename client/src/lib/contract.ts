@@ -13,19 +13,23 @@ export async function getContract(signer: JsonRpcSigner): Promise<Contract> {
  */
 export async function mintMatricula(
   signer: JsonRpcSigner,
-  walletAddress: string
+  walletAddress: string,
+  licenseNumber: number,
+  expireDate: number
 ): Promise<{ tokenId: string; txHash: string }> {
   // Log para debugging
   const signerAddress = await signer.getAddress();
   console.log("Signer address:", signerAddress);
   console.log("Target wallet:", walletAddress);
+  console.log("License number:", licenseNumber);
+  console.log("Expire date:", expireDate);
   console.log("Contract address:", CONTRACT_ADDRESS);
   
   const contract = await getContract(signer);
   console.log("Contract created:", contract.target);
   
   try {
-    const tx = await contract.mintTo(walletAddress);
+    const tx = await contract.mintLicense(walletAddress, licenseNumber, expireDate);
     console.log("Transaction sent:", tx.hash);
     
     const receipt = await tx.wait();

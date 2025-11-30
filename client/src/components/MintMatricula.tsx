@@ -94,7 +94,10 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
       const signerAddr = await signer.getAddress();
       console.log("Starting mint from signer:", signerAddr);
       
-      const { tokenId, txHash } = await mintMatricula(signer, walletAddress);
+      const licenseNum = parseInt(numeroMatricula);
+      const expireTimestamp = Math.floor(new Date(expiryDate).getTime() / 1000);
+      
+      const { tokenId, txHash } = await mintMatricula(signer, walletAddress, licenseNum, expireTimestamp);
 
       saveMatricula({
         numeroMatricula,
@@ -125,10 +128,7 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
       
       let errorMsg = err.message || "Error al emitir la matrícula";
       
-      // Mejorar mensaje de error si es un CALL_EXCEPTION
-      if (err.code === "CALL_EXCEPTION" || err.shortMessage?.includes("execution reverted")) {
-        errorMsg = "Error en la transacción. Verifica que:\n• Estés usando la wallet correcta (owner del contrato)\n• La wallet del profesional sea una cuenta EOA válida (no la dirección del contrato)\n• Tengas suficiente gas para la transacción";
-      } else if (err.shortMessage) {
+      if (err.shortMessage) {
         errorMsg = err.shortMessage;
       }
       
@@ -177,20 +177,17 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
 
           {/* WALLET */}
           <div className="space-y-2">
-            <Label htmlFor="wallet">Wallet del Profesional (Cuenta EOA)</Label>
+            <Label htmlFor="wallet">Wallet del Profesional</Label>
             <Input
               id="wallet"
               type="text"
-              placeholder="0x3daacacb4ca79c014d00b6a2c010121e512ae29c"
+              placeholder="0x..."
               value={walletAddress}
               onChange={(e) => setWalletAddress(e.target.value)}
               disabled={!isConnected || isLoading}
               className="font-mono text-sm"
               data-testid="input-wallet-address"
             />
-            <p className="text-xs text-muted-foreground">
-              ⚠️ No uses la dirección del contrato. Usa la wallet de la cuenta del profesional veterinario.
-            </p>
           </div>
 
           {/* EMAIL */}

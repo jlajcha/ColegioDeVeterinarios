@@ -9,11 +9,21 @@ export const ABI = [
     inputs: [
       {
         internalType: "address",
-        name: "to",
+        name: "vet",
         type: "address",
       },
+      {
+        internalType: "uint256",
+        name: "licenseNumber",
+        type: "uint256",
+      },
+      {
+        internalType: "uint256",
+        name: "expireDate",
+        type: "uint256",
+      },
     ],
-    name: "mintTo",
+    name: "mintLicense",
     outputs: [
       {
         internalType: "uint256",
