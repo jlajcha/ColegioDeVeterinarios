@@ -1,8 +1,8 @@
-// Registry/Controller Contract - DIRECCIÓN CORRECTA
-export const CONTRACT_ADDRESS = "0xa5ec517590696fc3b2f520a07972629ad3ef4b02";
+// Registry/Controller Contract
+export const CONTRACT_ADDRESS = "0x02501aEF944348984BFeF14eE9E8F6D0C6607f6e";
 
-// License NFT Contract (ejemplo - reemplazá con la dirección real si es diferente)
-export const LICENSE_NFT_ADDRESS = "0x6D15D550649D7ef4a8A621Fa3483a6fC2d1d6Ea0";
+// License NFT Contract
+export const LICENSE_NFT_ADDRESS = "0xa5ec517590696fc3b2f520a07972629ad3ef4b02";
 
 export const ABI = [
   {
