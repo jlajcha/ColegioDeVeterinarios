@@ -11,11 +11,24 @@ export async function connectWallet(): Promise<string> {
     throw new Error("MetaMask no está instalado");
   }
 
+  // Reinicializar provider y signer
   provider = new BrowserProvider(window.ethereum);
   await provider.send("eth_requestAccounts", []);
   signer = await provider.getSigner();
 
   return signer.address;
+}
+
+/**
+ * Reconecta la wallet (limpia el estado anterior y conecta de nuevo)
+ */
+export async function reconnectWallet(): Promise<string> {
+  // Limpiar estado anterior
+  provider = null;
+  signer = null;
+  
+  // Reconectar
+  return connectWallet();
 }
 
 /**

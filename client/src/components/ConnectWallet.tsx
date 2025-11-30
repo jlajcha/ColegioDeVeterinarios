@@ -12,8 +12,10 @@ import {
   connectWallet,
   getCurrentAccount,
   isMetaMaskInstalled,
+  reconnectWallet,
 } from "@/lib/web3";
-import { Wallet, AlertCircle } from "lucide-react";
+import { CONTRACT_ADDRESS, LICENSE_NFT_ADDRESS } from "@/lib/config";
+import { Wallet, AlertCircle, RefreshCw, Link2 } from "lucide-react";
 
 interface ConnectWalletProps {
   onConnect: (address: string) => void;
@@ -80,6 +82,22 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
     }
   };
 
+  const handleReconnect = async () => {
+    setIsConnecting(true);
+    setError(null);
+
+    try {
+      const address = await reconnectWallet();
+      setAccount(address);
+      onConnect(address);
+    } catch (err: any) {
+      setError(err.message || "Error al reconectar con MetaMask");
+      console.error("Error reconnecting wallet:", err);
+    } finally {
+      setIsConnecting(false);
+    }
+  };
+
   const truncateAddress = (address: string) =>
     `${address.slice(0, 6)}...${address.slice(-4)}`;
 
@@ -113,19 +131,82 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
         )}
 
         {account ? (
-          <div className="space-y-2">
-            <div className="text-sm text-muted-foreground">
-              Wallet conectada:
+          <div className="space-y-4">
+            <div className="space-y-2 bg-green-50 dark:bg-green-950 p-4 rounded-lg">
+              <div className="text-sm font-medium text-green-900 dark:text-green-100">
+                ✓ Wallet conectada
+              </div>
+              <div
+                className="font-mono text-sm bg-white dark:bg-black p-3 rounded-md"
+                data-testid="text-wallet-address"
+              >
+                {truncateAddress(account)}
+              </div>
+              <div className="text-xs text-green-800 dark:text-green-200">
+                Dirección completa: <span className="font-mono break-all">{account}</span>
+              </div>
             </div>
-            <div
-              className="font-mono text-sm bg-muted p-3 rounded-md"
-              data-testid="text-wallet-address"
+
+            {/* Mostrar direcciones de contratos */}
+            <div className="space-y-3 border-t pt-4">
+              <div className="text-sm font-semibold flex items-center gap-2">
+                <Link2 className="h-4 w-4" />
+                Contratos
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-xs text-muted-foreground">
+                  Controller/Registry:
+                </div>
+                <div
+                  className="font-mono text-xs bg-muted p-2 rounded-md break-all hover:bg-muted/80 cursor-pointer transition"
+                  title="Click para copiar"
+                  onClick={() => {
+                    navigator.clipboard.writeText(CONTRACT_ADDRESS);
+                  }}
+                  data-testid="text-controller-address"
+                >
+                  {CONTRACT_ADDRESS}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-xs text-muted-foreground">
+                  License NFT:
+                </div>
+                <div
+                  className="font-mono text-xs bg-muted p-2 rounded-md break-all hover:bg-muted/80 cursor-pointer transition"
+                  title="Click para copiar"
+                  onClick={() => {
+                    navigator.clipboard.writeText(LICENSE_NFT_ADDRESS);
+                  }}
+                  data-testid="text-nft-address"
+                >
+                  {LICENSE_NFT_ADDRESS}
+                </div>
+              </div>
+            </div>
+
+            {/* Botón reconectar */}
+            <Button
+              onClick={handleReconnect}
+              disabled={isConnecting}
+              variant="outline"
+              className="w-full"
+              data-testid="button-reconnect-wallet"
             >
-              {truncateAddress(account)}
-            </div>
-            <div className="text-xs text-muted-foreground">
-              Dirección completa: <span className="font-mono">{account}</span>
-            </div>
+              {isConnecting ? (
+                <>
+                  <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+                  Reconectando...
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="mr-2 h-4 w-4" />
+                  Reconectar Wallet
+                </>
+              )}
+            </Button>
           </div>
         ) : (
           <Button
