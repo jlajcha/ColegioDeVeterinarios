@@ -15,24 +15,40 @@ export async function mintMatricula(
   signer: JsonRpcSigner,
   walletAddress: string
 ): Promise<{ tokenId: string; txHash: string }> {
+  // Log para debugging
+  const signerAddress = await signer.getAddress();
+  console.log("Signer address:", signerAddress);
+  console.log("Target wallet:", walletAddress);
+  console.log("Contract address:", CONTRACT_ADDRESS);
+  
   const contract = await getContract(signer);
-  const tx = await contract.mintTo(walletAddress);
-  const receipt = await tx.wait();
+  console.log("Contract created:", contract.target);
+  
+  try {
+    const tx = await contract.mintTo(walletAddress);
+    console.log("Transaction sent:", tx.hash);
+    
+    const receipt = await tx.wait();
+    console.log("Transaction confirmed:", receipt?.hash);
 
-  // El evento Transfer tiene el tokenId en el tercer topic
-  const transferEvent = receipt.logs.find(
-    (log: any) => log.topics[0] === "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  );
+    // El evento Transfer tiene el tokenId en el tercer topic
+    const transferEvent = receipt?.logs.find(
+      (log: any) => log.topics[0] === "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+    );
 
-  let tokenId = "unknown";
-  if (transferEvent && transferEvent.topics[3]) {
-    tokenId = parseInt(transferEvent.topics[3], 16).toString();
+    let tokenId = "unknown";
+    if (transferEvent && transferEvent.topics[3]) {
+      tokenId = parseInt(transferEvent.topics[3], 16).toString();
+    }
+
+    return {
+      tokenId,
+      txHash: receipt?.hash || "unknown",
+    };
+  } catch (error) {
+    console.error("Error in mintMatricula:", error);
+    throw error;
   }
-
-  return {
-    tokenId,
-    txHash: receipt.hash,
-  };
 }
 
 /**

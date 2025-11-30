@@ -91,6 +91,9 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
         throw new Error("No hay signer disponible. Reconectá tu wallet.");
       }
 
+      const signerAddr = await signer.getAddress();
+      console.log("Starting mint from signer:", signerAddr);
+      
       const { tokenId, txHash } = await mintMatricula(signer, walletAddress);
 
       saveMatricula({
