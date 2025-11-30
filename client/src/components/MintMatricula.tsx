@@ -127,7 +127,7 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
       
       // Mejorar mensaje de error si es un CALL_EXCEPTION
       if (err.code === "CALL_EXCEPTION" || err.shortMessage?.includes("execution reverted")) {
-        errorMsg = "No tienes permisos para emitir matrículas. Solo el propietario del contrato puede hacerlo. Verifica que estés usando la wallet correcta.";
+        errorMsg = "Error en la transacción. Verifica que:\n• Estés usando la wallet correcta (owner del contrato)\n• La wallet del profesional sea una cuenta EOA válida (no la dirección del contrato)\n• Tengas suficiente gas para la transacción";
       } else if (err.shortMessage) {
         errorMsg = err.shortMessage;
       }
@@ -177,17 +177,20 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
 
           {/* WALLET */}
           <div className="space-y-2">
-            <Label htmlFor="wallet">Wallet del Profesional</Label>
+            <Label htmlFor="wallet">Wallet del Profesional (Cuenta EOA)</Label>
             <Input
               id="wallet"
               type="text"
-              placeholder="0x..."
+              placeholder="0x3daacacb4ca79c014d00b6a2c010121e512ae29c"
               value={walletAddress}
               onChange={(e) => setWalletAddress(e.target.value)}
               disabled={!isConnected || isLoading}
               className="font-mono text-sm"
               data-testid="input-wallet-address"
             />
+            <p className="text-xs text-muted-foreground">
+              ⚠️ No uses la dirección del contrato. Usa la wallet de la cuenta del profesional veterinario.
+            </p>
           </div>
 
           {/* EMAIL */}
