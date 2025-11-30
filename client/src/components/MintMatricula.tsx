@@ -21,8 +21,10 @@ interface MintMatriculaProps {
 }
 
 export default function MintMatricula({ isConnected }: MintMatriculaProps) {
-  const [cuit, setCuit] = useState("");
+  const [numeroMatricula, setNumeroMatricula] = useState("");
   const [walletAddress, setWalletAddress] = useState("");
+  const [email, setEmail] = useState("");
+  const [expiryDate, setExpiryDate] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState<{
     type: "success" | "error" | null;
@@ -42,10 +44,40 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
       return;
     }
 
-    if (!cuit || !walletAddress) {
+    if (!numeroMatricula || !walletAddress || !email || !expiryDate) {
       setStatus({
         type: "error",
         message: "Por favor completá todos los campos",
+      });
+      return;
+    }
+
+    // Validar email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setStatus({
+        type: "error",
+        message: "Por favor ingresá un email válido",
+      });
+      return;
+    }
+
+    // Validar wallet address
+    if (!walletAddress.match(/^0x[a-fA-F0-9]{40}$/)) {
+      setStatus({
+        type: "error",
+        message: "Por favor ingresá una dirección de wallet válida",
+      });
+      return;
+    }
+
+    // Validar fecha de vencimiento
+    const selectedDate = new Date(expiryDate);
+    const today = new Date();
+    if (selectedDate <= today) {
+      setStatus({
+        type: "error",
+        message: "La fecha de vencimiento debe ser posterior a hoy",
       });
       return;
     }
@@ -62,10 +94,12 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
       const { tokenId, txHash } = await mintMatricula(signer, walletAddress);
 
       saveMatricula({
-        cuit,
+        numeroMatricula,
         walletAddress,
+        email,
+        expiryDate: new Date(expiryDate).toISOString(),
         tokenId,
-      });
+      } as any);
 
       setStatus({
         type: "success",
@@ -78,8 +112,11 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
         description: `Token ID: ${tokenId}`,
       });
 
-      setCuit("");
+      // Limpiar formulario
+      setNumeroMatricula("");
       setWalletAddress("");
+      setEmail("");
+      setExpiryDate("");
     } catch (err: any) {
       console.error("Error minting:", err);
       const errorMsg = err.message || "Error al emitir la matrícula";
@@ -105,25 +142,24 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
           Emitir Matrícula
         </CardTitle>
         <CardDescription>
-          Emitir un nuevo NFT de matrícula
+          Emitir una nueva matrícula veterinaria como NFT en blockchain
         </CardDescription>
       </CardHeader>
 
       <CardContent>
         <form onSubmit={handleMint} className="space-y-4">
 
-          {/* CUIT */}
+          {/* NÚMERO DE MATRÍCULA */}
           <div className="space-y-2">
-            <Label htmlFor="cuit">CUIT</Label>
+            <Label htmlFor="numeroMatricula">Número de Matrícula</Label>
             <Input
-              id="cuit"
+              id="numeroMatricula"
               type="text"
-              placeholder="20300123456"
-              value={cuit}
-              onChange={(e) => setCuit(e.target.value)}
+              placeholder="ej: 12345"
+              value={numeroMatricula}
+              onChange={(e) => setNumeroMatricula(e.target.value)}
               disabled={!isConnected || isLoading}
-              className="font-mono"
-              data-testid="input-cuit"
+              data-testid="input-numero-matricula"
             />
           </div>
 
@@ -133,12 +169,39 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
             <Input
               id="wallet"
               type="text"
-              placeholder="0xA1b2c3..."
+              placeholder="0x..."
               value={walletAddress}
               onChange={(e) => setWalletAddress(e.target.value)}
               disabled={!isConnected || isLoading}
-              className="font-mono"
+              className="font-mono text-sm"
               data-testid="input-wallet-address"
+            />
+          </div>
+
+          {/* EMAIL */}
+          <div className="space-y-2">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="profesional@ejemplo.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={!isConnected || isLoading}
+              data-testid="input-email"
+            />
+          </div>
+
+          {/* FECHA DE VENCIMIENTO */}
+          <div className="space-y-2">
+            <Label htmlFor="expiryDate">Fecha de Vencimiento</Label>
+            <Input
+              id="expiryDate"
+              type="date"
+              value={expiryDate}
+              onChange={(e) => setExpiryDate(e.target.value)}
+              disabled={!isConnected || isLoading}
+              data-testid="input-expiry-date"
             />
           </div>
 
@@ -179,6 +242,12 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
               "Emitir Matrícula"
             )}
           </Button>
+
+          {!isConnected && (
+            <p className="text-sm text-muted-foreground text-center">
+              Conectá tu wallet para emitir matrículas
+            </p>
+          )}
         </form>
       </CardContent>
     </Card>

@@ -2,7 +2,9 @@ import { Matricula, InsertMatricula } from "@shared/schema";
 
 const STORAGE_KEY = "veterinary_matriculas";
 
-export function saveMatricula(matricula: InsertMatricula): Matricula {
+export function saveMatricula(
+  matricula: InsertMatricula & { tokenId: string }
+): Matricula {
   const matriculas = getMatriculas();
   const newMatricula: Matricula = {
     ...matricula,
@@ -32,9 +34,9 @@ export function getMatriculaByTokenId(tokenId: string): Matricula | undefined {
   return matriculas.find(m => m.tokenId === tokenId);
 }
 
-export function getMatriculaByCuit(cuit: string): Matricula | undefined {
+export function getMatriculaByNumero(numeroMatricula: string): Matricula | undefined {
   const matriculas = getMatriculas();
-  return matriculas.find(m => m.cuit === cuit);
+  return matriculas.find(m => m.numeroMatricula === numeroMatricula);
 }
 
 export function updateMatricula(id: string, updates: Partial<Matricula>): void {

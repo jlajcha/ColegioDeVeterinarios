@@ -71,26 +71,28 @@ export default function MatriculasList() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>CUIT</TableHead>
+                  <TableHead>Nº Matrícula</TableHead>
+                  <TableHead>Email</TableHead>
                   <TableHead>Wallet</TableHead>
+                  <TableHead>Vencimiento</TableHead>
                   <TableHead>Token ID</TableHead>
-                  <TableHead>Fecha</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {matriculas.map((m) => (
                   <TableRow key={m.id}>
-                    <TableCell>{m.cuit}</TableCell>
+                    <TableCell className="font-mono">{m.numeroMatricula}</TableCell>
+                    <TableCell className="text-sm">{m.email}</TableCell>
                     <TableCell
                       title={m.walletAddress}
                       className="font-mono text-sm"
                     >
                       {truncateAddress(m.walletAddress)}
                     </TableCell>
-                    <TableCell className="font-mono">{m.tokenId}</TableCell>
                     <TableCell className="text-sm">
-                      {new Date(m.createdAt).toLocaleString("es-AR")}
+                      {new Date(m.expiryDate).toLocaleDateString("es-AR")}
                     </TableCell>
+                    <TableCell className="font-mono text-sm">{m.tokenId}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
