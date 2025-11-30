@@ -62,6 +62,27 @@ export async function getCurrentAccount(): Promise<string | null> {
 }
 
 /**
+ * Inicializa el provider y signer desde una cuenta ya conectada
+ * (sin pedir confirmación, solo usa la cuenta existente)
+ */
+export async function initializeSignerFromExistingAccount(): Promise<string | null> {
+  if (!window.ethereum) return null;
+
+  try {
+    provider = new BrowserProvider(window.ethereum);
+    const accounts = await provider.send("eth_accounts", []);
+    
+    if (accounts.length === 0) return null;
+    
+    signer = await provider.getSigner();
+    return accounts[0];
+  } catch (error) {
+    console.error("Error initializing signer from existing account:", error);
+    return null;
+  }
+}
+
+/**
  * Verifica si metamask está instalado
  */
 export function isMetaMaskInstalled(): boolean {

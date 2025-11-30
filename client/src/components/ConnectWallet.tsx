@@ -13,6 +13,7 @@ import {
   getCurrentAccount,
   isMetaMaskInstalled,
   reconnectWallet,
+  initializeSignerFromExistingAccount,
 } from "@/lib/web3";
 import { CONTRACT_ADDRESS, LICENSE_NFT_ADDRESS } from "@/lib/config";
 import { Wallet, AlertCircle, RefreshCw, Link2 } from "lucide-react";
@@ -49,6 +50,8 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
     if (currentAccount) {
       setAccount(currentAccount);
       onConnect(currentAccount);
+      // Inicializar el signer para que esté disponible cuando se intente mintear
+      await initializeSignerFromExistingAccount();
     }
   };
 
