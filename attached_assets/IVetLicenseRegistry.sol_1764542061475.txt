@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.21;
+
+interface IVetLicenseRegistry {
+    function createRecord(uint256 tokenId, uint256 licenseNumber, uint256 expiry) external;
+    function updateExpiry(uint256 tokenId, uint256 newExpiry) external;
+    function revoke(uint256 tokenId) external;
+    function isValid(uint256 tokenId) external view returns (bool);
+}

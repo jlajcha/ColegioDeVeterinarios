@@ -1,0 +1,126 @@
+// SPDX-License-Identifier: MIT
+import "@openzeppelin/contracts/utils/Strings.sol";
+import "@openzeppelin/contracts/utils/Base64.sol";
+
+pragma solidity ^0.8.21;
+
+import "./IVetLicenseRegistry.sol";
+
+contract VetLicenseNFT {
+
+    string public name = "Veterinary License";
+    string public symbol = "VETLIC";
+
+    uint256 private _tokenIdCounter;
+
+    mapping(uint256 => address) private _owners;
+    mapping(address => uint256) private _balances;
+    mapping(uint256 => CertificateData) private _data;
+
+    address public owner;
+    IVetLicenseRegistry public registry;
+
+    modifier onlyOwner() {
+        require(msg.sender == owner, "not owner");
+        _;
+    }
+
+struct CertificateData {
+    uint256 expireDate; // timestamp   
+    uint256 licenseNumber;
+}
+
+
+
+    constructor(address registryAddress) {
+        owner = msg.sender;
+        registry = IVetLicenseRegistry(registryAddress);
+    }
+
+    event Transfer(address indexed from, address indexed to, uint256 indexed tokenId);
+
+    function balanceOf(address account) public view returns (uint256) {
+        require(account != address(0), "zero address");
+        return _balances[account];
+    }
+
+    function ownerOf(uint256 tokenId) public view returns (address) {
+        require(_owners[tokenId] != address(0), "token does not exist");
+        return _owners[tokenId];
+    }
+
+    function _exists(uint256 tokenId) internal view returns (bool) {
+        return _owners[tokenId] != address(0);
+    }
+
+    function _mint(address to, uint256 tokenId) internal {
+        require(to != address(0), "invalid address");
+        require(!_exists(tokenId), "token exists");
+
+        _owners[tokenId] = to;
+        _balances[to] += 1;
+
+        emit Transfer(address(0), to, tokenId);
+    }
+
+  
+
+    function mintLicense(
+        address vet,
+        uint256 licenseNumber,
+        uint256 expireDate
+    ) external onlyOwner returns (uint256) {
+
+        uint256 tokenId = ++_tokenIdCounter;
+
+        _mint(vet, tokenId);
+
+        _data[tokenId] = CertificateData(expireDate, licenseNumber);
+        registry.createRecord(tokenId, licenseNumber, expireDate);
+
+        return tokenId;
+    }
+
+    function updateExpiry(uint256 tokenId, uint256 newExpireDate) external onlyOwner {
+        registry.updateExpiry(tokenId, newExpireDate);
+    
+    }
+    function revokeLicense(uint256 tokenId) external onlyOwner {
+        registry.revoke(tokenId);
+    }
+
+    function getExpireDate(uint256 tokenId) external view returns (uint256) {
+    return _data[tokenId].expireDate;
+}
+
+    function getLicenseNumber(uint256 tokenId) external view returns (uint256) {
+    return _data[tokenId].licenseNumber;
+}
+function tokenURI(uint256 tokenId) public view  returns (string memory) {
+    require(_exists(tokenId), "Token does not exist");
+
+    CertificateData memory data = _data[tokenId];
+
+    // Convertir valores a string
+    string memory licenseStr = Strings.toString(data.licenseNumber);
+    string memory expireStr = Strings.toString(data.expireDate);
+
+    // Armar el JSON
+    string memory json = string(
+        abi.encodePacked(
+            '{"name":"Licencia Veterinaria #',
+            licenseStr,
+            '","description":"Licencia profesional emitida por el Colegio Veterinario.","attributes":['
+                '{"trait_type":"Matricula","value":"', licenseStr, '"},'
+                '{"trait_type":"Fecha de Vencimiento","value":"', expireStr, '"}'
+            ']}'
+        )
+    );
+
+    // Devolver JSON como base64 (estándar ERC721)
+    string memory encoded = Base64.encode(bytes(json));
+
+    return string(abi.encodePacked("data:application/json;base64,", encoded));
+}
+
+}
