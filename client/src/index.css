@@ -201,23 +201,23 @@
  */
 @layer components {
   .card-violet-1 {
-    @apply bg-gradient-to-br from-violet-50 to-white dark:from-violet-950 dark:to-slate-900;
+    @apply bg-violet-100/60 dark:bg-violet-900/30;
   }
 
   .card-violet-2 {
-    @apply bg-gradient-to-br from-purple-50 to-white dark:from-purple-950 dark:to-slate-900;
+    @apply bg-purple-100/60 dark:bg-purple-900/30;
   }
 
   .card-violet-3 {
-    @apply bg-gradient-to-br from-indigo-50 to-white dark:from-indigo-950 dark:to-slate-900;
+    @apply bg-indigo-100/60 dark:bg-indigo-900/30;
   }
 
   .card-violet-4 {
-    @apply bg-gradient-to-br from-fuchsia-50 to-white dark:from-fuchsia-950 dark:to-slate-900;
+    @apply bg-fuchsia-100/60 dark:bg-fuchsia-900/30;
   }
 
   .card-violet-5 {
-    @apply bg-gradient-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-950;
+    @apply bg-slate-100/60 dark:bg-slate-800/30;
   }
 }
 
