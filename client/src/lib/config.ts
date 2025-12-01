@@ -47,6 +47,9 @@ export const ABI = [
     stateMutability: "nonpayable",
     type: "function",
   },
+];
+
+export const REGISTRY_ABI = [
   {
     inputs: [
       {

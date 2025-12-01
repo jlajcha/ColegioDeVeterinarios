@@ -1,5 +1,5 @@
 import { Contract, BrowserProvider, JsonRpcSigner } from "ethers";
-import { CONTRACT_ADDRESS, ABI } from "./config";
+import { CONTRACT_ADDRESS, ABI, REGISTRY_ABI, CONTROLLER_ADDRESS } from "./config";
 
 /**
  * Obtiene el contrato con el signer conectado
@@ -76,12 +76,16 @@ export async function revokeMatricula(
 }
 
 /**
- * Verifica el estado de una matrícula
+ * Verifica el estado de una matrícula consultando el Registry/Controller
  */
 export async function checkMatriculaStatus(
   provider: BrowserProvider,
   tokenId: string
 ): Promise<boolean> {
-  const contract = new Contract(CONTRACT_ADDRESS, ABI, provider);
-  return await contract.isValid(tokenId);
+  const tokenIdNum = parseInt(tokenId);
+  console.log("Checking status for tokenId:", tokenIdNum);
+  const contract = new Contract(CONTROLLER_ADDRESS, REGISTRY_ABI, provider);
+  const isValid = await contract.isValid(tokenIdNum);
+  console.log("Is valid:", isValid);
+  return isValid;
 }
