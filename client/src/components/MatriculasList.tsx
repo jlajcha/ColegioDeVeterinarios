@@ -61,6 +61,14 @@ export default function MatriculasList() {
   const truncateAddress = (address: string) =>
     `${address.slice(0, 8)}...${address.slice(-6)}`;
 
+  const formatDate = (dateUint: number): string => {
+    const dateStr = String(dateUint).padStart(8, "0");
+    const year = dateStr.slice(0, 4);
+    const month = dateStr.slice(4, 6);
+    const day = dateStr.slice(6, 8);
+    return `${day}/${month}/${year}`;
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -103,11 +111,7 @@ export default function MatriculasList() {
                     <TableCell className="font-mono">{m.tokenId}</TableCell>
                     <TableCell className="font-mono">{m.licenseNumber}</TableCell>
                     <TableCell className="text-sm">
-                      {new Date(Number(m.expireDate) * 1000).toLocaleDateString("es-AR", {
-                        year: "numeric",
-                        month: "2-digit",
-                        day: "2-digit",
-                      })}
+                      {formatDate(m.expireDate)}
                     </TableCell>
                     <TableCell>
                       {m.isValid ? (
