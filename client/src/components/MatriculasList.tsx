@@ -15,50 +15,71 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ListChecks, Loader2, CheckCircle2, XCircle } from "lucide-react";
-import { loadMatriculas } from "@/lib/storage";
-import { Matricula } from "@shared/schema";
-import { checkMatriculaStatus } from "@/lib/contract";
+import { getAllRecords, checkMatriculaStatus } from "@/lib/contract";
 import { getProvider } from "@/lib/web3";
 
-interface MatriculaWithStatus extends Matricula {
+interface RecordWithStatus {
+  tokenId: number;
+  walletAddress: string;
+  licenseNumber: number;
+  expireDate: number;
   isValid?: boolean;
   statusLoading?: boolean;
 }
 
 export default function MatriculasList() {
-  const [matriculas, setMatriculas] = useState<MatriculaWithStatus[]>([]);
+  const [matriculas, setMatriculas] = useState<RecordWithStatus[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    loadFromLocalStorage();
+    loadFromController();
   }, []);
 
-  const loadFromLocalStorage = async () => {
+  const loadFromController = async () => {
     try {
       setLoading(true);
-      const stored = loadMatriculas();
-      const withStatus = stored.map(m => ({ ...m, statusLoading: true }));
-      setMatriculas(withStatus);
-      
-      // Cargar estado de validez para cada matrícula
       const provider = getProvider();
-      if (provider) {
-        for (const mat of withStatus) {
-          try {
-            const isValid = await checkMatriculaStatus(provider, mat.tokenId);
-            setMatriculas(prev => 
-              prev.map(m => m.id === mat.id ? { ...m, isValid, statusLoading: false } : m)
-            );
-          } catch (err) {
-            console.error(`Error checking status for token ${mat.tokenId}:`, err);
-            setMatriculas(prev => 
-              prev.map(m => m.id === mat.id ? { ...m, statusLoading: false } : m)
-            );
-          }
+      if (!provider) {
+        console.error("No provider available");
+        return;
+      }
+
+      // Obtener todos los registros del Controller
+      const records = await getAllRecords(provider);
+      const withStatus = records.map((r: any) => ({
+        tokenId: Number(r.tokenId),
+        walletAddress: r.walletAddress,
+        licenseNumber: Number(r.licenseNumber),
+        expireDate: Number(r.expireDate),
+        statusLoading: true,
+      }));
+      setMatriculas(withStatus);
+
+      // Cargar estado de validez para cada matrícula
+      for (let i = 0; i < withStatus.length; i++) {
+        const mat = withStatus[i];
+        try {
+          const isValid = await checkMatriculaStatus(provider, mat.tokenId.toString());
+          setMatriculas(prev => {
+            const updated = [...prev];
+            if (i < updated.length) {
+              updated[i] = { ...updated[i], isValid, statusLoading: false };
+            }
+            return updated;
+          });
+        } catch (err) {
+          console.error(`Error checking status for token ${mat.tokenId}:`, err);
+          setMatriculas(prev => {
+            const updated = [...prev];
+            if (i < updated.length) {
+              updated[i] = { ...updated[i], statusLoading: false };
+            }
+            return updated;
+          });
         }
       }
     } catch (err) {
-      console.error("Error cargando registros:", err);
+      console.error("Error cargando registros del Controller:", err);
     } finally {
       setLoading(false);
     }
@@ -75,7 +96,7 @@ export default function MatriculasList() {
           Registro de Matrículas
         </CardTitle>
         <CardDescription>
-          Matrículas almacenadas localmente
+          Matrículas registradas en el Controller
         </CardDescription>
       </CardHeader>
 
@@ -98,7 +119,6 @@ export default function MatriculasList() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Nº Matrícula</TableHead>
-                  <TableHead>Email</TableHead>
                   <TableHead>Wallet</TableHead>
                   <TableHead>Vencimiento</TableHead>
                   <TableHead>Token ID</TableHead>
@@ -107,9 +127,8 @@ export default function MatriculasList() {
               </TableHeader>
               <TableBody>
                 {matriculas.map((m) => (
-                  <TableRow key={m.id}>
-                    <TableCell className="font-mono">{m.numeroMatricula}</TableCell>
-                    <TableCell className="text-sm">{m.email}</TableCell>
+                  <TableRow key={m.tokenId}>
+                    <TableCell className="font-mono">{m.licenseNumber}</TableCell>
                     <TableCell
                       title={m.walletAddress}
                       className="font-mono text-sm"
@@ -117,7 +136,7 @@ export default function MatriculasList() {
                       {truncateAddress(m.walletAddress)}
                     </TableCell>
                     <TableCell className="text-sm">
-                      {new Date(m.expiryDate).toLocaleDateString("es-AR")}
+                      {new Date(m.expireDate * 1000).toLocaleDateString("es-AR")}
                     </TableCell>
                     <TableCell className="font-mono text-sm">{m.tokenId}</TableCell>
                     <TableCell>

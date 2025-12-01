@@ -69,4 +69,38 @@ export const REGISTRY_ABI = [
     stateMutability: "view",
     type: "function",
   },
+  {
+    name: "getAllRecords",
+    outputs: [
+      {
+        components: [
+          {
+            internalType: "uint256",
+            name: "tokenId",
+            type: "uint256",
+          },
+          {
+            internalType: "address",
+            name: "walletAddress",
+            type: "address",
+          },
+          {
+            internalType: "uint256",
+            name: "licenseNumber",
+            type: "uint256",
+          },
+          {
+            internalType: "uint256",
+            name: "expireDate",
+            type: "uint256",
+          },
+        ],
+        internalType: "struct Record[]",
+        name: "",
+        type: "tuple[]",
+      },
+    ],
+    stateMutability: "view",
+    type: "function",
+  },
 ];

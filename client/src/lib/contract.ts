@@ -89,3 +89,12 @@ export async function checkMatriculaStatus(
   console.log("Is valid:", isValid);
   return isValid;
 }
+
+/**
+ * Obtiene todos los registros del Controller
+ */
+export async function getAllRecords(provider: BrowserProvider): Promise<any[]> {
+  const contract = new Contract(CONTROLLER_ADDRESS, REGISTRY_ABI, provider);
+  const records = await contract.getAllRecords();
+  return records;
+}
