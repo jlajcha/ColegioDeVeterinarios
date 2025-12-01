@@ -46,13 +46,19 @@ export default function MatriculasList() {
 
       // Obtener todos los registros del Controller
       const records = await getAllRecords(provider);
-      const withStatus = records.map((r: any) => ({
-        tokenId: Number(r.tokenId),
-        walletAddress: r.walletAddress,
-        licenseNumber: Number(r.licenseNumber),
-        expireDate: Number(r.expireDate),
-        statusLoading: true,
-      }));
+      console.log("Raw records from Controller:", records);
+      console.log("First record:", records[0]);
+      
+      const withStatus = records.map((r: any) => {
+        console.log("Mapping record:", r);
+        return {
+          tokenId: Number(r[0] || r.tokenId),
+          walletAddress: r[1] || r.walletAddress,
+          licenseNumber: Number(r[2] || r.licenseNumber),
+          expireDate: Number(r[3] || r.expireDate),
+          statusLoading: true,
+        };
+      });
       setMatriculas(withStatus);
 
       // Cargar estado de validez para cada matrícula
