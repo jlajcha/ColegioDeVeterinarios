@@ -63,11 +63,15 @@ export async function revokeMatricula(
   tokenId: string
 ): Promise<{ txHash: string }> {
   const contract = await getContract(signer);
-  const tx = await contract.revoke(tokenId);
+  const tokenIdNum = parseInt(tokenId);
+  console.log("Revoking tokenId:", tokenIdNum);
+  const tx = await contract.revokeLicense(tokenIdNum);
+  console.log("Transaction sent:", tx.hash);
   const receipt = await tx.wait();
+  console.log("Transaction confirmed:", receipt?.hash);
 
   return {
-    txHash: receipt.hash,
+    txHash: receipt?.hash || "unknown",
   };
 }
 
