@@ -14,23 +14,49 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ListChecks } from "lucide-react";
+import { ListChecks, Loader2, CheckCircle2, XCircle } from "lucide-react";
 import { loadMatriculas } from "@/lib/storage";
 import { Matricula } from "@shared/schema";
+import { checkMatriculaStatus } from "@/lib/contract";
+import { getProvider } from "@/lib/web3";
+
+interface MatriculaWithStatus extends Matricula {
+  isValid?: boolean;
+  statusLoading?: boolean;
+}
 
 export default function MatriculasList() {
-  const [matriculas, setMatriculas] = useState<Matricula[]>([]);
+  const [matriculas, setMatriculas] = useState<MatriculaWithStatus[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     loadFromLocalStorage();
   }, []);
 
-  const loadFromLocalStorage = () => {
+  const loadFromLocalStorage = async () => {
     try {
       setLoading(true);
       const stored = loadMatriculas();
-      setMatriculas(stored);
+      const withStatus = stored.map(m => ({ ...m, statusLoading: true }));
+      setMatriculas(withStatus);
+      
+      // Cargar estado de validez para cada matrícula
+      const provider = getProvider();
+      if (provider) {
+        for (const mat of withStatus) {
+          try {
+            const isValid = await checkMatriculaStatus(provider, mat.tokenId);
+            setMatriculas(prev => 
+              prev.map(m => m.id === mat.id ? { ...m, isValid, statusLoading: false } : m)
+            );
+          } catch (err) {
+            console.error(`Error checking status for token ${mat.tokenId}:`, err);
+            setMatriculas(prev => 
+              prev.map(m => m.id === mat.id ? { ...m, statusLoading: false } : m)
+            );
+          }
+        }
+      }
     } catch (err) {
       console.error("Error cargando registros:", err);
     } finally {
@@ -76,6 +102,7 @@ export default function MatriculasList() {
                   <TableHead>Wallet</TableHead>
                   <TableHead>Vencimiento</TableHead>
                   <TableHead>Token ID</TableHead>
+                  <TableHead>Estado</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -93,6 +120,25 @@ export default function MatriculasList() {
                       {new Date(m.expiryDate).toLocaleDateString("es-AR")}
                     </TableCell>
                     <TableCell className="font-mono text-sm">{m.tokenId}</TableCell>
+                    <TableCell>
+                      {m.statusLoading ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : m.isValid !== undefined ? (
+                        m.isValid ? (
+                          <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
+                            <CheckCircle2 className="h-4 w-4" />
+                            <span className="text-xs">Válida</span>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1 text-red-600 dark:text-red-400">
+                            <XCircle className="h-4 w-4" />
+                            <span className="text-xs">Revocada</span>
+                          </div>
+                        )
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
