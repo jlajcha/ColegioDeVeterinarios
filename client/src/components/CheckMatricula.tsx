@@ -100,13 +100,13 @@ export default function CheckMatricula({ isConnected }: CheckMatriculaProps) {
     return (
       <div
         className={`flex items-center gap-2 p-4 rounded-lg ${
-          !result.isValid
+          result.isValid
             ? "bg-green-50 dark:bg-green-950"
             : "bg-red-50 dark:bg-red-950"
         }`}
         data-testid="status-result"
       >
-        {!result.isValid ? (
+        {result.isValid ? (
           <>
             <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />
             <div>
