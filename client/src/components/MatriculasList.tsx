@@ -20,11 +20,9 @@ import { getProvider } from "@/lib/web3";
 
 interface RecordWithStatus {
   tokenId: number;
-  walletAddress: string;
   licenseNumber: number;
   expireDate: number;
-  isValid?: boolean;
-  statusLoading?: boolean;
+  isValid: boolean;
 }
 
 export default function MatriculasList() {
@@ -46,43 +44,13 @@ export default function MatriculasList() {
 
       // Obtener todos los registros del Controller
       const records = await getAllRecords(provider);
-      console.log("Raw records from Controller:", records);
-      console.log("First record:", records[0]);
-      
-      const withStatus = records.map((r: any) => {
-        return {
-          tokenId: Number(r[0] || r.tokenId),
-          licenseNumber: Number(r[1] || r.licenseNumber),
-          expireDate: Number(r[2] || r.expireDate),
-          walletAddress: r[3] || r.walletAddress,
-          statusLoading: true,
-        };
-      });
-      setMatriculas(withStatus);
-
-      // Cargar estado de validez para cada matrícula
-      for (let i = 0; i < withStatus.length; i++) {
-        const mat = withStatus[i];
-        try {
-          const isValid = await checkMatriculaStatus(provider, mat.tokenId.toString());
-          setMatriculas(prev => {
-            const updated = [...prev];
-            if (i < updated.length) {
-              updated[i] = { ...updated[i], isValid, statusLoading: false };
-            }
-            return updated;
-          });
-        } catch (err) {
-          console.error(`Error checking status for token ${mat.tokenId}:`, err);
-          setMatriculas(prev => {
-            const updated = [...prev];
-            if (i < updated.length) {
-              updated[i] = { ...updated[i], statusLoading: false };
-            }
-            return updated;
-          });
-        }
-      }
+      const matriculasList = records.map((r: any) => ({
+        tokenId: Number(r[0]),
+        licenseNumber: Number(r[1]),
+        expireDate: Number(r[2]),
+        isValid: r[3],
+      }));
+      setMatriculas(matriculasList);
     } catch (err) {
       console.error("Error cargando registros del Controller:", err);
     } finally {
@@ -126,7 +94,6 @@ export default function MatriculasList() {
                   <TableHead>Token ID</TableHead>
                   <TableHead>Nº Matrícula</TableHead>
                   <TableHead>Vencimiento</TableHead>
-                  <TableHead>Wallet</TableHead>
                   <TableHead>Estado</TableHead>
                 </TableRow>
               </TableHeader>
@@ -138,24 +105,17 @@ export default function MatriculasList() {
                     <TableCell className="text-sm">
                       {new Date(m.expireDate * 1000).toLocaleDateString("es-AR")}
                     </TableCell>
-                    <TableCell className="font-mono text-sm">{truncateAddress(m.walletAddress)}</TableCell>
                     <TableCell>
-                      {m.statusLoading ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : m.isValid !== undefined ? (
-                        m.isValid ? (
-                          <div className="flex items-center gap-1 text-red-600 dark:text-red-400">
-                            <XCircle className="h-4 w-4" />
-                            <span className="text-xs">Revocada</span>
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
-                            <CheckCircle2 className="h-4 w-4" />
-                            <span className="text-xs">Válida</span>
-                          </div>
-                        )
+                      {m.isValid ? (
+                        <div className="flex items-center gap-1 text-red-600 dark:text-red-400">
+                          <XCircle className="h-4 w-4" />
+                          <span className="text-xs">Revocada</span>
+                        </div>
                       ) : (
-                        <span className="text-xs text-muted-foreground">—</span>
+                        <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
+                          <CheckCircle2 className="h-4 w-4" />
+                          <span className="text-xs">Válida</span>
+                        </div>
                       )}
                     </TableCell>
                   </TableRow>
