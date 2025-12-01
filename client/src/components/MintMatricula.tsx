@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { saveMatricula, saveVeterinarianWallet } from "@/lib/storage";
+import { saveMatricula, saveVeterinarianWallet, saveWalletMatriculaMapping } from "@/lib/storage";
 import { mintMatricula } from "@/lib/contract";
 import { getSigner } from "@/lib/web3";
 import { useToast } from "@/hooks/use-toast";
@@ -110,6 +110,9 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
       
       // Guardar wallet del veterinario localmente
       saveVeterinarianWallet(walletAddress);
+      
+      // Guardar asociación wallet + tokenId + matricula
+      saveWalletMatriculaMapping(walletAddress, tokenId, numeroMatricula);
 
       setStatus({
         type: "success",

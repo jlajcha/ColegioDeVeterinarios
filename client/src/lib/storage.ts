@@ -75,5 +75,41 @@ export function getVeterinarianWallets(): string[] {
   }
 }
 
+// Wallet + TokenId + Matricula mapping
+const WALLET_MAPPING_KEY = "wallet_matricula_mapping";
+
+interface WalletMatriculaMapping {
+  wallet: string;
+  tokenId: string;
+  numeroMatricula: string;
+}
+
+export function saveWalletMatriculaMapping(wallet: string, tokenId: string, numeroMatricula: string): void {
+  const mappings = getWalletMatriculaMappings();
+  const exists = mappings.find(m => m.tokenId === tokenId && m.numeroMatricula === numeroMatricula);
+  
+  if (!exists) {
+    mappings.push({ wallet, tokenId, numeroMatricula });
+    localStorage.setItem(WALLET_MAPPING_KEY, JSON.stringify(mappings));
+  }
+}
+
+export function getWalletMatriculaMappings(): WalletMatriculaMapping[] {
+  const data = localStorage.getItem(WALLET_MAPPING_KEY);
+  if (!data) return [];
+  
+  try {
+    return JSON.parse(data);
+  } catch (error) {
+    console.error("Error parsing wallet mappings from storage:", error);
+    return [];
+  }
+}
+
+export function getWalletForTokenId(tokenId: string): string | undefined {
+  const mappings = getWalletMatriculaMappings();
+  return mappings.find(m => m.tokenId === tokenId)?.wallet;
+}
+
 // Alias for compatibility
 export const loadMatriculas = getMatriculas;

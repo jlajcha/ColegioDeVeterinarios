@@ -17,12 +17,14 @@ import {
 import { ListChecks, Loader2, CheckCircle2, XCircle } from "lucide-react";
 import { getAllRecords, checkMatriculaStatus } from "@/lib/contract";
 import { getProvider } from "@/lib/web3";
+import { getWalletForTokenId } from "@/lib/storage";
 
 interface RecordWithStatus {
   tokenId: number;
   licenseNumber: number;
   expireDate: number;
   isValid: boolean;
+  wallet?: string;
 }
 
 export default function MatriculasList() {
@@ -44,12 +46,16 @@ export default function MatriculasList() {
 
       // Obtener todos los registros del Controller
       const records = await getAllRecords(provider);
-      const matriculasList = records.map((r: any) => ({
-        tokenId: Number(r[0]),
-        licenseNumber: Number(r[1]),
-        expireDate: Number(r[2]),
-        isValid: r[3],
-      }));
+      const matriculasList = records.map((r: any) => {
+        const tokenId = String(Number(r[0]));
+        return {
+          tokenId: Number(r[0]),
+          licenseNumber: Number(r[1]),
+          expireDate: Number(r[2]),
+          isValid: r[3],
+          wallet: getWalletForTokenId(tokenId),
+        };
+      });
       setMatriculas(matriculasList);
     } catch (err) {
       console.error("Error cargando registros del Controller:", err);
@@ -111,6 +117,7 @@ export default function MatriculasList() {
                 <TableRow>
                   <TableHead>Token ID</TableHead>
                   <TableHead>Nº Matrícula</TableHead>
+                  <TableHead>Wallet</TableHead>
                   <TableHead>Vencimiento</TableHead>
                   <TableHead>Estado</TableHead>
                 </TableRow>
@@ -120,6 +127,9 @@ export default function MatriculasList() {
                   <TableRow key={m.tokenId}>
                     <TableCell className="font-mono">{m.tokenId}</TableCell>
                     <TableCell className="font-mono">{m.licenseNumber}</TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {m.wallet ? truncateAddress(m.wallet) : "-"}
+                    </TableCell>
                     <TableCell className="text-sm">
                       {formatDate(m.expireDate)}
                     </TableCell>
