@@ -15,12 +15,12 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto py-8 px-4 max-w-4xl">
+      <div className="mx-auto py-8 px-4 md:px-6 max-w-app">
         <div className="mb-8">
-          <h1 className="text-3xl font-semibold mb-2">
+          <h1 className="text-3xl md:text-4xl font-semibold mb-2 text-foreground">
             Gestión de Matrículas Veterinarias
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-muted-foreground text-base">
             Sistema de administración de matrículas NFT en blockchain
           </p>
         </div>
@@ -29,17 +29,17 @@ export default function Home() {
           <ConnectWallet onConnect={handleWalletConnect} />
 
           <Tabs defaultValue="mint" className="w-full">
-            <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="mint" data-testid="tab-mint">
+            <TabsList className="grid w-full grid-cols-4 bg-muted">
+              <TabsTrigger value="mint" data-testid="tab-mint" className="font-medium">
                 Emitir
               </TabsTrigger>
-              <TabsTrigger value="revoke" data-testid="tab-revoke">
+              <TabsTrigger value="revoke" data-testid="tab-revoke" className="font-medium">
                 Revocar
               </TabsTrigger>
-              <TabsTrigger value="check" data-testid="tab-check">
+              <TabsTrigger value="check" data-testid="tab-check" className="font-medium">
                 Verificar
               </TabsTrigger>
-              <TabsTrigger value="list" data-testid="tab-list">
+              <TabsTrigger value="list" data-testid="tab-list" className="font-medium">
                 Registro
               </TabsTrigger>
             </TabsList>

@@ -154,23 +154,23 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
   };
 
   return (
-    <Card>
+    <Card className="bg-white dark:bg-card border border-border shadow-sm">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <FileText className="h-5 w-5" />
+        <CardTitle className="flex items-center gap-2 text-foreground font-semibold">
+          <FileText className="h-5 w-5 text-primary" />
           Emitir Matrícula
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-muted-foreground text-sm">
           Emitir una nueva matrícula veterinaria como NFT en blockchain
         </CardDescription>
       </CardHeader>
 
       <CardContent>
-        <form onSubmit={handleMint} className="space-y-4">
+        <form onSubmit={handleMint} className="space-y-5">
 
           {/* NÚMERO DE MATRÍCULA */}
           <div className="space-y-2">
-            <Label htmlFor="numeroMatricula">Número de Matrícula</Label>
+            <Label htmlFor="numeroMatricula" className="text-sm font-medium text-foreground">Número de Matrícula</Label>
             <Input
               id="numeroMatricula"
               type="text"
@@ -178,13 +178,14 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
               value={numeroMatricula}
               onChange={(e) => setNumeroMatricula(e.target.value)}
               disabled={!isConnected || isLoading}
+              className="border-border focus:ring-primary focus:border-primary"
               data-testid="input-numero-matricula"
             />
           </div>
 
           {/* WALLET */}
           <div className="space-y-2">
-            <Label htmlFor="wallet">Wallet del Profesional (recibirá el NFT)</Label>
+            <Label htmlFor="wallet" className="text-sm font-medium text-foreground">Wallet del Profesional (recibirá el NFT)</Label>
             <Input
               id="wallet"
               type="text"
@@ -192,7 +193,7 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
               value={walletAddress}
               onChange={(e) => setWalletAddress(e.target.value)}
               disabled={!isConnected || isLoading}
-              className="font-mono text-sm"
+              className="font-mono text-sm border-border focus:ring-primary focus:border-primary"
               data-testid="input-wallet-address"
             />
             <p className="text-xs text-muted-foreground">
@@ -202,7 +203,7 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
 
           {/* EMAIL */}
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email" className="text-sm font-medium text-foreground">Email</Label>
             <Input
               id="email"
               type="email"
@@ -210,19 +211,21 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={!isConnected || isLoading}
+              className="border-border focus:ring-primary focus:border-primary"
               data-testid="input-email"
             />
           </div>
 
           {/* FECHA DE VENCIMIENTO */}
           <div className="space-y-2">
-            <Label htmlFor="expiryDate">Fecha de Vencimiento</Label>
+            <Label htmlFor="expiryDate" className="text-sm font-medium text-foreground">Fecha de Vencimiento</Label>
             <Input
               id="expiryDate"
               type="date"
               value={expiryDate}
               onChange={(e) => setExpiryDate(e.target.value)}
               disabled={!isConnected || isLoading}
+              className="border-border focus:ring-primary focus:border-primary"
               data-testid="input-expiry-date"
             />
           </div>
@@ -252,7 +255,7 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
           <Button
             type="submit"
             disabled={!isConnected || isLoading}
-            className="w-full"
+            className="w-full bg-primary hover:bg-primary text-primary-foreground font-semibold py-2 rounded-lg mt-6"
             data-testid="button-mint"
           >
             {isLoading ? (
@@ -266,7 +269,7 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
           </Button>
 
           {!isConnected && (
-            <p className="text-sm text-muted-foreground text-center">
+            <p className="text-sm text-muted-foreground text-center pt-2">
               Conectá tu wallet para emitir matrículas
             </p>
           )}

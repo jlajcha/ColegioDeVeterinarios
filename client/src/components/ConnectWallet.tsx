@@ -161,13 +161,13 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
     `${address.slice(0, 6)}...${address.slice(-4)}`;
 
   return (
-    <Card>
+    <Card className="bg-white dark:bg-card border border-border shadow-sm">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Wallet className="h-5 w-5" />
+        <CardTitle className="flex items-center gap-2 text-foreground font-semibold">
+          <Wallet className="h-5 w-5 text-primary" />
           Conexión de Wallet
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-muted-foreground text-sm">
           Conectá tu wallet de MetaMask para gestionar matrículas
         </CardDescription>
       </CardHeader>
@@ -191,17 +191,17 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
 
         {account ? (
           <div className="space-y-4">
-            <div className="space-y-2 bg-green-50 dark:bg-green-950 p-4 rounded-lg">
-              <div className="text-sm font-medium text-green-900 dark:text-green-100">
-                ✓ Wallet conectada
+            <div className="space-y-3 bg-accent/10 dark:bg-accent/20 p-4 rounded-lg border border-accent/30">
+              <div className="text-sm font-medium text-accent">
+                Wallet conectada correctamente
               </div>
               {availableAccounts.length > 1 && (
                 <div className="space-y-2">
-                  <label className="text-xs text-green-800 dark:text-green-200">
-                    Seleccionar cuenta:
+                  <label className="text-xs font-medium text-foreground">
+                    Cambiar cuenta:
                   </label>
                   <Select value={account} onValueChange={handleAccountChange}>
-                    <SelectTrigger className="w-full" data-testid="select-account">
+                    <SelectTrigger className="w-full border-border focus:ring-primary" data-testid="select-account">
                       <SelectValue placeholder="Selecciona una cuenta..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -215,29 +215,29 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
                 </div>
               )}
               <div
-                className="font-mono text-sm bg-white dark:bg-black p-3 rounded-md"
+                className="font-mono text-sm bg-muted p-3 rounded-lg border border-border"
                 data-testid="text-wallet-address"
               >
                 {truncateAddress(account)}
               </div>
-              <div className="text-xs text-green-800 dark:text-green-200">
-                Dirección completa: <span className="font-mono break-all">{account}</span>
+              <div className="text-xs text-muted-foreground">
+                Dirección completa: <span className="font-mono break-all text-foreground">{account}</span>
               </div>
             </div>
 
             {/* Mostrar direcciones de contratos */}
-            <div className="space-y-3 border-t pt-4">
-              <div className="text-sm font-semibold flex items-center gap-2">
-                <Link2 className="h-4 w-4" />
-                Contratos
+            <div className="space-y-3 border-t border-border pt-4">
+              <div className="text-sm font-semibold text-foreground flex items-center gap-2">
+                <Link2 className="h-4 w-4 text-primary" />
+                Direcciones de Contratos
               </div>
 
               <div className="space-y-2">
-                <div className="text-xs text-muted-foreground">
+                <div className="text-xs font-medium text-foreground">
                   License NFT:
                 </div>
                 <div
-                  className="font-mono text-xs bg-muted p-2 rounded-md break-all hover:bg-muted/80 cursor-pointer transition"
+                  className="font-mono text-xs bg-muted p-2 rounded-lg border border-border break-all hover:bg-muted/80 cursor-pointer transition"
                   title="Click para copiar"
                   onClick={() => {
                     navigator.clipboard.writeText(CONTRACT_ADDRESS);
@@ -249,11 +249,11 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
               </div>
 
               <div className="space-y-2">
-                <div className="text-xs text-muted-foreground">
+                <div className="text-xs font-medium text-foreground">
                   Controller/Registry:
                 </div>
                 <div
-                  className="font-mono text-xs bg-muted p-2 rounded-md break-all hover:bg-muted/80 cursor-pointer transition"
+                  className="font-mono text-xs bg-muted p-2 rounded-lg border border-border break-all hover:bg-muted/80 cursor-pointer transition"
                   title="Click para copiar"
                   onClick={() => {
                     navigator.clipboard.writeText(CONTROLLER_ADDRESS);
@@ -266,12 +266,12 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
             </div>
 
             {/* Botones reconectar y desconectar */}
-            <div className="flex gap-2">
+            <div className="flex gap-2 pt-2">
               <Button
                 onClick={handleReconnect}
                 disabled={isConnecting}
                 variant="outline"
-                className="flex-1"
+                className="flex-1 border-primary text-primary hover:bg-primary/10"
                 data-testid="button-reconnect-wallet"
               >
                 {isConnecting ? (
@@ -301,7 +301,7 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
           <Button
             onClick={handleConnect}
             disabled={isConnecting || !isMetaMaskInstalled()}
-            className="w-full"
+            className="w-full bg-primary hover:bg-primary text-primary-foreground font-semibold py-2 rounded-lg"
             data-testid="button-connect-wallet"
           >
             {isConnecting ? "Conectando..." : "Conectar MetaMask"}
