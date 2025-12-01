@@ -103,7 +103,11 @@ export default function MatriculasList() {
                     <TableCell className="font-mono">{m.tokenId}</TableCell>
                     <TableCell className="font-mono">{m.licenseNumber}</TableCell>
                     <TableCell className="text-sm">
-                      {new Date(m.expireDate * 1000).toLocaleDateString("es-AR")}
+                      {new Date(Number(m.expireDate) * 1000).toLocaleDateString("es-AR", {
+                        year: "numeric",
+                        month: "2-digit",
+                        day: "2-digit",
+                      })}
                     </TableCell>
                     <TableCell>
                       {m.isValid ? (
