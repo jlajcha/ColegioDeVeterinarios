@@ -16,7 +16,7 @@ import {
   initializeSignerFromExistingAccount,
 } from "@/lib/web3";
 import { CONTRACT_ADDRESS, CONTROLLER_ADDRESS } from "@/lib/config";
-import { Wallet, AlertCircle, RefreshCw, Link2 } from "lucide-react";
+import { Wallet, AlertCircle, RefreshCw, Link2, LogOut } from "lucide-react";
 
 interface ConnectWalletProps {
   onConnect: (address: string) => void;
@@ -99,6 +99,12 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
     } finally {
       setIsConnecting(false);
     }
+  };
+
+  const handleDisconnect = () => {
+    setAccount(null);
+    setError(null);
+    onConnect("");
   };
 
   const truncateAddress = (address: string) =>
@@ -190,26 +196,37 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
               </div>
             </div>
 
-            {/* Botón reconectar */}
-            <Button
-              onClick={handleReconnect}
-              disabled={isConnecting}
-              variant="outline"
-              className="w-full"
-              data-testid="button-reconnect-wallet"
-            >
-              {isConnecting ? (
-                <>
-                  <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
-                  Reconectando...
-                </>
-              ) : (
-                <>
-                  <RefreshCw className="mr-2 h-4 w-4" />
-                  Reconectar Wallet
-                </>
-              )}
-            </Button>
+            {/* Botones reconectar y desconectar */}
+            <div className="flex gap-2">
+              <Button
+                onClick={handleReconnect}
+                disabled={isConnecting}
+                variant="outline"
+                className="flex-1"
+                data-testid="button-reconnect-wallet"
+              >
+                {isConnecting ? (
+                  <>
+                    <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+                    Reconectando...
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw className="mr-2 h-4 w-4" />
+                    Reconectar
+                  </>
+                )}
+              </Button>
+              <Button
+                onClick={handleDisconnect}
+                variant="destructive"
+                className="flex-1"
+                data-testid="button-disconnect-wallet"
+              >
+                <LogOut className="mr-2 h-4 w-4" />
+                Desconectar
+              </Button>
+            </div>
           </div>
         ) : (
           <Button

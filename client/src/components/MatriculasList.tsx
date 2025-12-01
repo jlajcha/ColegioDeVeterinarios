@@ -118,40 +118,35 @@ export default function MatriculasList() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Nº Matrícula</TableHead>
-                  <TableHead>Wallet</TableHead>
-                  <TableHead>Vencimiento</TableHead>
                   <TableHead>Token ID</TableHead>
+                  <TableHead>Nº Matrícula</TableHead>
+                  <TableHead>Vencimiento</TableHead>
+                  <TableHead>Wallet</TableHead>
                   <TableHead>Estado</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {matriculas.map((m) => (
                   <TableRow key={m.tokenId}>
+                    <TableCell className="font-mono">{m.tokenId}</TableCell>
                     <TableCell className="font-mono">{m.licenseNumber}</TableCell>
-                    <TableCell
-                      title={m.walletAddress}
-                      className="font-mono text-sm"
-                    >
-                      {truncateAddress(m.walletAddress)}
-                    </TableCell>
                     <TableCell className="text-sm">
                       {new Date(m.expireDate * 1000).toLocaleDateString("es-AR")}
                     </TableCell>
-                    <TableCell className="font-mono text-sm">{m.tokenId}</TableCell>
+                    <TableCell className="font-mono text-sm">{truncateAddress(m.walletAddress)}</TableCell>
                     <TableCell>
                       {m.statusLoading ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : m.isValid !== undefined ? (
                         m.isValid ? (
-                          <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
-                            <CheckCircle2 className="h-4 w-4" />
-                            <span className="text-xs">Válida</span>
-                          </div>
-                        ) : (
                           <div className="flex items-center gap-1 text-red-600 dark:text-red-400">
                             <XCircle className="h-4 w-4" />
                             <span className="text-xs">Revocada</span>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
+                            <CheckCircle2 className="h-4 w-4" />
+                            <span className="text-xs">Válida</span>
                           </div>
                         )
                       ) : (

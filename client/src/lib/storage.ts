@@ -1,6 +1,7 @@
 import { Matricula, InsertMatricula } from "@shared/schema";
 
 const STORAGE_KEY = "veterinary_matriculas";
+const WALLETS_KEY = "veterinary_wallets";
 
 export function saveMatricula(
   matricula: InsertMatricula & { tokenId: string }
@@ -51,6 +52,27 @@ export function updateMatricula(id: string, updates: Partial<Matricula>): void {
 
 export function clearAllMatriculas(): void {
   localStorage.removeItem(STORAGE_KEY);
+}
+
+// Wallet storage for veterinarians
+export function saveVeterinarianWallet(walletAddress: string): void {
+  const wallets = getVeterinarianWallets();
+  if (!wallets.includes(walletAddress)) {
+    wallets.push(walletAddress);
+    localStorage.setItem(WALLETS_KEY, JSON.stringify(wallets));
+  }
+}
+
+export function getVeterinarianWallets(): string[] {
+  const data = localStorage.getItem(WALLETS_KEY);
+  if (!data) return [];
+  
+  try {
+    return JSON.parse(data);
+  } catch (error) {
+    console.error("Error parsing wallets from storage:", error);
+    return [];
+  }
 }
 
 // Alias for compatibility

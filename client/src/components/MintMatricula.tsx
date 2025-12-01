@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { saveMatricula } from "@/lib/storage";
+import { saveMatricula, saveVeterinarianWallet } from "@/lib/storage";
 import { mintMatricula } from "@/lib/contract";
 import { getSigner } from "@/lib/web3";
 import { useToast } from "@/hooks/use-toast";
@@ -99,6 +99,7 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
       
       const { tokenId, txHash } = await mintMatricula(signer, walletAddress, licenseNum, expireTimestamp);
 
+      // Guardar matrícula y wallet del veterinario
       saveMatricula({
         numeroMatricula,
         walletAddress,
@@ -106,6 +107,9 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
         expiryDate: new Date(expiryDate).toISOString(),
         tokenId,
       } as any);
+      
+      // Guardar wallet del veterinario localmente
+      saveVeterinarianWallet(walletAddress);
 
       setStatus({
         type: "success",
