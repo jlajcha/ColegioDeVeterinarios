@@ -17,7 +17,7 @@ import {
 import { ListChecks, Loader2, CheckCircle2, XCircle } from "lucide-react";
 import { getAllRecords, checkMatriculaStatus } from "@/lib/contract";
 import { getProvider } from "@/lib/web3";
-import { getWalletForTokenId } from "@/lib/storage";
+import { getMatriculaDataForTokenId } from "@/lib/storage";
 
 interface RecordWithStatus {
   tokenId: number;
@@ -25,6 +25,7 @@ interface RecordWithStatus {
   expireDate: number;
   isValid: boolean;
   wallet?: string;
+  email?: string;
 }
 
 export default function MatriculasList() {
@@ -48,12 +49,14 @@ export default function MatriculasList() {
       const records = await getAllRecords(provider);
       const matriculasList = records.map((r: any) => {
         const tokenId = String(Number(r[0]));
+        const matriculaData = getMatriculaDataForTokenId(tokenId);
         return {
           tokenId: Number(r[0]),
           licenseNumber: Number(r[1]),
           expireDate: Number(r[2]),
           isValid: r[3],
-          wallet: getWalletForTokenId(tokenId),
+          wallet: matriculaData?.wallet,
+          email: matriculaData?.email,
         };
       });
       setMatriculas(matriculasList);
@@ -118,6 +121,7 @@ export default function MatriculasList() {
                   <TableHead>Token ID</TableHead>
                   <TableHead>Nº Matrícula</TableHead>
                   <TableHead>Wallet</TableHead>
+                  <TableHead>Email</TableHead>
                   <TableHead>Vencimiento</TableHead>
                   <TableHead>Estado</TableHead>
                 </TableRow>
@@ -129,6 +133,9 @@ export default function MatriculasList() {
                     <TableCell className="font-mono">{m.licenseNumber}</TableCell>
                     <TableCell className="font-mono text-xs">
                       {m.wallet ? truncateAddress(m.wallet) : "-"}
+                    </TableCell>
+                    <TableCell className="text-sm">
+                      {m.email ? m.email : "-"}
                     </TableCell>
                     <TableCell className="text-sm">
                       {formatDate(m.expireDate)}
