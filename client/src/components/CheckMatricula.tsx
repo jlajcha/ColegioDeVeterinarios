@@ -85,10 +85,10 @@ export default function CheckMatricula({ isConnected }: CheckMatriculaProps) {
 
     if (result.isValid === null) {
       return (
-        <div className="flex items-center gap-2 p-4 bg-muted rounded-lg">
+        <div className="flex items-center gap-2 p-4 bg-muted rounded-lg border border-border">
           <XCircle className="h-5 w-5 text-destructive" />
           <div>
-            <div className="font-medium">No Existente</div>
+            <div className="font-medium text-foreground">No Existente</div>
             <div className="text-sm text-muted-foreground">
               Este Token ID no existe en el contrato
             </div>
@@ -99,33 +99,33 @@ export default function CheckMatricula({ isConnected }: CheckMatriculaProps) {
 
     return (
       <div
-        className={`flex items-center gap-2 p-4 rounded-lg ${
+        className={`flex items-center gap-2 p-4 rounded-lg border ${
           result.isValid
-            ? "bg-green-50 dark:bg-green-950"
-            : "bg-red-50 dark:bg-red-950"
+            ? "bg-accent/10 dark:bg-accent/20 border-accent/30"
+            : "bg-destructive/10 dark:bg-destructive/20 border-destructive/30"
         }`}
         data-testid="status-result"
       >
         {result.isValid ? (
           <>
-            <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />
+            <CheckCircle2 className="h-5 w-5 text-accent" />
             <div>
-              <div className="font-medium text-green-900 dark:text-green-100">
+              <div className="font-medium text-accent">
                 Activa
               </div>
-              <div className="text-sm text-green-700 dark:text-green-300">
+              <div className="text-sm text-accent/70">
                 La matrícula está vigente y válida
               </div>
             </div>
           </>
         ) : (
           <>
-            <XCircle className="h-5 w-5 text-red-600 dark:text-red-400" />
+            <XCircle className="h-5 w-5 text-destructive" />
             <div>
-              <div className="font-medium text-red-900 dark:text-red-100">
+              <div className="font-medium text-destructive">
                 Revocada
               </div>
-              <div className="text-sm text-red-700 dark:text-red-300">
+              <div className="text-sm text-destructive/70">
                 Esta matrícula ha sido revocada
               </div>
             </div>
@@ -136,20 +136,20 @@ export default function CheckMatricula({ isConnected }: CheckMatriculaProps) {
   };
 
   return (
-    <Card>
+    <Card className="bg-white dark:bg-card border border-border shadow-sm">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Search className="h-5 w-5" />
+        <CardTitle className="flex items-center gap-2 text-foreground font-semibold">
+          <Search className="h-5 w-5 text-primary" />
           Verificar Matrícula
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-muted-foreground text-sm">
           Consultar el estado de una matrícula por Token ID
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleCheck} className="space-y-4">
+        <form onSubmit={handleCheck} className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="checkTokenId" data-testid="label-check-token-id">
+            <Label htmlFor="checkTokenId" className="text-sm font-medium text-foreground" data-testid="label-check-token-id">
               Token ID
             </Label>
             <Input
@@ -159,7 +159,7 @@ export default function CheckMatricula({ isConnected }: CheckMatriculaProps) {
               value={tokenId}
               onChange={(e) => setTokenId(e.target.value)}
               disabled={!isConnected || isLoading}
-              className="font-mono"
+              className="font-mono border-border focus:ring-primary focus:border-primary"
               data-testid="input-check-token-id"
             />
           </div>
@@ -176,7 +176,7 @@ export default function CheckMatricula({ isConnected }: CheckMatriculaProps) {
           <Button
             type="submit"
             disabled={!isConnected || isLoading}
-            className="w-full"
+            className="w-full bg-primary hover:bg-primary text-primary-foreground font-semibold py-2 rounded-lg"
             data-testid="button-check"
           >
             {isLoading ? (

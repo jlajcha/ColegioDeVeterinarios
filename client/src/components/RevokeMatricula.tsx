@@ -89,20 +89,20 @@ export default function RevokeMatricula({ isConnected }: RevokeMatriculaProps) {
   };
 
   return (
-    <Card>
+    <Card className="bg-white dark:bg-card border border-border shadow-sm">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Ban className="h-5 w-5" />
+        <CardTitle className="flex items-center gap-2 text-foreground font-semibold">
+          <Ban className="h-5 w-5 text-destructive" />
           Revocar Matrícula
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-muted-foreground text-sm">
           Revocar una matrícula existente utilizando el Token ID
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleRevoke} className="space-y-4">
+        <form onSubmit={handleRevoke} className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="tokenId" data-testid="label-token-id">
+            <Label htmlFor="tokenId" className="text-sm font-medium text-foreground" data-testid="label-token-id">
               Token ID
             </Label>
             <Input
@@ -112,7 +112,7 @@ export default function RevokeMatricula({ isConnected }: RevokeMatriculaProps) {
               value={tokenId}
               onChange={(e) => setTokenId(e.target.value)}
               disabled={!isConnected || isLoading}
-              className="font-mono"
+              className="font-mono border-border focus:ring-primary focus:border-primary"
               data-testid="input-token-id"
             />
           </div>
@@ -123,7 +123,7 @@ export default function RevokeMatricula({ isConnected }: RevokeMatriculaProps) {
               data-testid={`alert-${status.type}`}
             >
               {status.type === "success" ? (
-                <CheckCircle2 className="h-4 w-4 text-green-600" />
+                <CheckCircle2 className="h-4 w-4 text-accent" />
               ) : (
                 <XCircle className="h-4 w-4" />
               )}
@@ -141,8 +141,7 @@ export default function RevokeMatricula({ isConnected }: RevokeMatriculaProps) {
           <Button
             type="submit"
             disabled={!isConnected || isLoading}
-            className="w-full"
-            variant="destructive"
+            className="w-full bg-destructive hover:bg-destructive text-destructive-foreground font-semibold py-2 rounded-lg"
             data-testid="button-revoke"
           >
             {isLoading ? (
