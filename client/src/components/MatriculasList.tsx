@@ -50,12 +50,11 @@ export default function MatriculasList() {
       console.log("First record:", records[0]);
       
       const withStatus = records.map((r: any) => {
-        console.log("Mapping record:", r);
         return {
           tokenId: Number(r[0] || r.tokenId),
-          walletAddress: r[1] || r.walletAddress,
-          licenseNumber: Number(r[2] || r.licenseNumber),
-          expireDate: Number(r[3] || r.expireDate),
+          licenseNumber: Number(r[1] || r.licenseNumber),
+          expireDate: Number(r[2] || r.expireDate),
+          walletAddress: r[3] || r.walletAddress,
           statusLoading: true,
         };
       });
