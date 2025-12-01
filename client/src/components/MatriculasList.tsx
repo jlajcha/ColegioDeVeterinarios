@@ -89,7 +89,7 @@ export default function MatriculasList() {
   };
 
   return (
-    <Card className="bg-white dark:bg-card border border-border shadow-sm">
+    <Card className="card-violet-5 border border-border shadow-sm">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-foreground font-semibold">
           <ListChecks className="h-5 w-5 text-primary" />
@@ -120,10 +120,10 @@ export default function MatriculasList() {
                 <TableRow>
                   <TableHead>Token ID</TableHead>
                   <TableHead>Nº Matrícula</TableHead>
-                  <TableHead>Wallet</TableHead>
-                  <TableHead>Email</TableHead>
                   <TableHead>Vencimiento</TableHead>
                   <TableHead>Estado</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Wallet</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -131,12 +131,6 @@ export default function MatriculasList() {
                   <TableRow key={m.tokenId}>
                     <TableCell className="font-mono">{m.tokenId}</TableCell>
                     <TableCell className="font-mono">{m.licenseNumber}</TableCell>
-                    <TableCell className="font-mono text-xs">
-                      {m.wallet ? truncateAddress(m.wallet) : "-"}
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {m.email ? m.email : "-"}
-                    </TableCell>
                     <TableCell className="text-sm">
                       {formatDate(m.expireDate)}
                     </TableCell>
@@ -152,6 +146,12 @@ export default function MatriculasList() {
                           <span className="text-xs">Válida</span>
                         </div>
                       )}
+                    </TableCell>
+                    <TableCell className="text-sm">
+                      {m.email ? m.email : "-"}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {m.wallet ? truncateAddress(m.wallet) : "-"}
                     </TableCell>
                   </TableRow>
                 ))}

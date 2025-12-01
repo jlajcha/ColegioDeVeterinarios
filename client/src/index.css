@@ -199,6 +199,28 @@
  * Even without handling focused or not, this is six possible combinations that
  * need to be distinguished from eachother visually.
  */
+@layer components {
+  .card-violet-1 {
+    @apply bg-gradient-to-br from-violet-50 to-white dark:from-violet-950 dark:to-slate-900;
+  }
+
+  .card-violet-2 {
+    @apply bg-gradient-to-br from-purple-50 to-white dark:from-purple-950 dark:to-slate-900;
+  }
+
+  .card-violet-3 {
+    @apply bg-gradient-to-br from-indigo-50 to-white dark:from-indigo-950 dark:to-slate-900;
+  }
+
+  .card-violet-4 {
+    @apply bg-gradient-to-br from-fuchsia-50 to-white dark:from-fuchsia-950 dark:to-slate-900;
+  }
+
+  .card-violet-5 {
+    @apply bg-gradient-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-950;
+  }
+}
+
 @layer utilities {
 
   /* Hide ugly search cancel button in Chrome until we can style it properly */
