@@ -62,11 +62,21 @@ export default function MatriculasList() {
     `${address.slice(0, 8)}...${address.slice(-6)}`;
 
   const formatDate = (dateUint: number): string => {
-    const dateStr = String(dateUint).padStart(8, "0");
-    const year = dateStr.slice(0, 4);
-    const month = dateStr.slice(4, 6);
-    const day = dateStr.slice(6, 8);
-    return `${day}/${month}/${year}`;
+    // Si es mayor a 1000000000, es un timestamp Unix (segundos desde 1970)
+    if (dateUint > 1000000000) {
+      const date = new Date(dateUint * 1000);
+      const day = String(date.getDate()).padStart(2, "0");
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const year = date.getFullYear();
+      return `${day}/${month}/${year}`;
+    } else {
+      // Si es menor, es formato YYYYMMDD
+      const dateStr = String(dateUint).padStart(8, "0");
+      const year = dateStr.slice(0, 4);
+      const month = dateStr.slice(4, 6);
+      const day = dateStr.slice(6, 8);
+      return `${day}/${month}/${year}`;
+    }
   };
 
   return (
