@@ -42,7 +42,7 @@ export const ABI = [
         type: "uint256",
       },
     ],
-    name: "revoke",
+    name: "revokeLicense",
     outputs: [],
     stateMutability: "nonpayable",
     type: "function",
