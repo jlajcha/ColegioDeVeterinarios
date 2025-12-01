@@ -111,8 +111,8 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
       // Guardar wallet del veterinario localmente
       saveVeterinarianWallet(walletAddress);
       
-      // Guardar asociación wallet + tokenId + matricula
-      saveWalletMatriculaMapping(walletAddress, tokenId, numeroMatricula);
+      // Guardar asociación wallet + tokenId + matricula + email
+      saveWalletMatriculaMapping(walletAddress, tokenId, numeroMatricula, email);
 
       setStatus({
         type: "success",
