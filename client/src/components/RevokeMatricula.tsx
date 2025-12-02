@@ -89,7 +89,7 @@ export default function RevokeMatricula({ isConnected }: RevokeMatriculaProps) {
   };
 
   return (
-    <Card className="border border-border shadow-sm" style={{ backgroundColor: '#8b9adc' }}>
+    <Card className="border border-border shadow-sm" style={{ backgroundColor: '#e1e9f8' }}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-foreground font-semibold">
           <Ban className="h-5 w-5 text-destructive" />

@@ -161,7 +161,7 @@ export default function ConnectWallet({ onConnect }: ConnectWalletProps) {
     `${address.slice(0, 6)}...${address.slice(-4)}`;
 
   return (
-    <Card className="border border-border shadow-sm" style={{ backgroundColor: '#9d6dd4' }}>
+    <Card className="border border-border shadow-sm" style={{ backgroundColor: '#e8ddf5' }}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-foreground font-semibold">
           <Wallet className="h-5 w-5 text-primary" />

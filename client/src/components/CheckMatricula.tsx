@@ -136,7 +136,7 @@ export default function CheckMatricula({ isConnected }: CheckMatriculaProps) {
   };
 
   return (
-    <Card className="border border-border shadow-sm" style={{ backgroundColor: '#d97ab9' }}>
+    <Card className="border border-border shadow-sm" style={{ backgroundColor: '#f0dce8' }}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-foreground font-semibold">
           <Search className="h-5 w-5 text-primary" />
