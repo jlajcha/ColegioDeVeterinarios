@@ -154,7 +154,7 @@ export default function MintMatricula({ isConnected }: MintMatriculaProps) {
   };
 
   return (
-    <Card className="border border-border shadow-sm" style={{ backgroundColor: '#a855f7' }}>
+    <Card className="border border-border shadow-sm" style={{ backgroundColor: '#b57edc' }}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-foreground font-semibold">
           <FileText className="h-5 w-5 text-primary" />
