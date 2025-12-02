@@ -89,7 +89,7 @@ export default function MatriculasList() {
   };
 
   return (
-    <Card className="border border-border shadow-sm" style={{ backgroundColor: '#f1f5f9' }}>
+    <Card className="border border-border shadow-sm" style={{ backgroundColor: '#64748b' }}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-foreground font-semibold">
           <ListChecks className="h-5 w-5 text-primary" />
