@@ -201,23 +201,43 @@
  */
 @layer components {
   .card-violet-1 {
-    @apply bg-violet-100/60 dark:bg-violet-900/30;
+    background-color: #ede9fe;
+  }
+
+  .dark .card-violet-1 {
+    background-color: #4c1d95;
   }
 
   .card-violet-2 {
-    @apply bg-purple-100/60 dark:bg-purple-900/30;
+    background-color: #f3e8ff;
+  }
+
+  .dark .card-violet-2 {
+    background-color: #581c87;
   }
 
   .card-violet-3 {
-    @apply bg-indigo-100/60 dark:bg-indigo-900/30;
+    background-color: #e0e7ff;
+  }
+
+  .dark .card-violet-3 {
+    background-color: #312e81;
   }
 
   .card-violet-4 {
-    @apply bg-fuchsia-100/60 dark:bg-fuchsia-900/30;
+    background-color: #fce7f3;
+  }
+
+  .dark .card-violet-4 {
+    background-color: #831843;
   }
 
   .card-violet-5 {
-    @apply bg-slate-100/60 dark:bg-slate-800/30;
+    background-color: #f1f5f9;
+  }
+
+  .dark .card-violet-5 {
+    background-color: #1e293b;
   }
 }
 
